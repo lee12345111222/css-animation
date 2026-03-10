@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>方块动画演示 - 走路动画 vs 随机抖动特效</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 走路动画方块 */
+        @keyframes walking-shake {
+            0% {
+                transform: translate(0px, 0px) rotate(0deg) scale(1);
+            }
+            20% {
+                transform: translate(0px, 2px) rotate(0deg) scale(1.02);
+            }
+            40% {
+                transform: translate(0px, -2px) rotate(0deg) scale(1.04);
+            }
+            60% {
+                transform: translate(0px, 2px) rotate(0deg) scale(1.06);
+            }
+            80% {
+                transform: translate(0px, -2px) rotate(0deg) scale(1.08);
+            }
+            100% {
+                transform: translate(0px, 0px) rotate(0deg) scale(1.1);
+            }
+        }
+
+        .walking-block {
+            animation: walking-shake 3s linear infinite;
+            transition: transform 0.3s ease;
+            will-change: transform;
+        }
+
+        .walking-block:hover {
+            animation-play-state: paused;
+        }
+
+        /* 随机抖动特效方块 */
+        @keyframes random-shake {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            10% {
+                transform: translate(-1px, -1px) rotate(0deg) scale(1);
+            }
+            20% {
+                transform: translate(1px, 1px) rotate(0deg) scale(1);
+            }
+            30% {
+                transform: translate(-1px, 1px) rotate(0deg) scale(1);
+            }
+            40% {
+                transform: translate(1px, -1px) rotate(0deg) scale(1);
+            }
+            50% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            60% {
+                transform: translate(-1px, -1px) rotate(0deg) scale(1);
+            }
+            70% {
+                transform: translate(1px, 1px) rotate(0deg) scale(1);
+            }
+            80% {
+                transform: translate(-1px, 1px) rotate(0deg) scale(1);
+            }
+            90% {
+                transform: translate(1px, -1px) rotate(0deg) scale(1);
+            }
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+        }
+
+        .random-shake-block {
+            animation: random-shake 2s ease-in-out infinite;
+        }
+
+        .random-shake-block:hover {
+            animation-play-state: paused;
+        }
+
+        /* 图片移动动画效果 */
+        @keyframes slide-left {
+            0% {
+                transform: translateX(0) scale(1.2);
+            }
+            50% {
+                transform: translateX(-60px) scale(1.2);
+            }
+            100% {
+                transform: translateX(0) scale(1.2);
+            }
+        }
+
+        @keyframes slide-up {
+            0% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-30px);
+            }
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        /* 上移-左移-右移动画 */
+        @keyframes slide-up-left-right {
+            0% {
+                transform: translate(0, 0) scale(1.2);
+            }
+            25% {
+                transform: translate(0, -40px) scale(1.2);
+            }
+            50% {
+                transform: translate(-80px, -40px) scale(1.2);
+            }
+            75% {
+                transform: translate(80px, -40px) scale(1.2);
+            }
+            100% {
+                transform: translate(0, 0) scale(1.2);
+            }
+        }
+
+        .slide-left-image {
+            animation: slide-left 2s ease-in-out infinite;
+        }
+
+        .slide-up-image {
+            animation: slide-up 2s ease-in-out infinite;
+        }
+
+        .slide-up-left-right-image {
+            animation: slide-up-left-right 4s ease-in-out infinite;
+        }
+
+        .slide-left-image:hover,
+        .slide-up-image:hover,
+        .slide-up-left-right-image:hover {
+            animation-play-state: paused;
+        }
+
+        /* 天黑动画效果 */
+        @keyframes day-to-night {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .night-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            animation: day-to-night 2s ease-in-out infinite;
+            background-color: #000;
+            pointer-events: none;
+        }
+
+        .night-overlay:hover {
+            animation-play-state: paused;
+        }
+
+        /* 从下到上Fade In动画效果 */
+        @keyframes fade-up-in {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateY(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-up-image {
+            transition: all 1.5s linear;
+        }
+
+        .fade-up-image.fade-up-active {
+            animation: fade-up-in 1.5s linear forwards;
+        }
+
+        .fade-up-indicator.active {
+            background-color: #2563eb;
+        }
+
+        /* 人物走近动画效果 */
+        @keyframes person-walk {
+            0% {
+                transform: translate(0px, 0px) rotate(0deg) scale(1);
+            }
+            20% {
+                transform: translate(-1.5px, 4px) rotate(0deg) scale(1.005);
+            }
+            40% {
+                transform: translate(-3px, -4px) rotate(0deg) scale(1.01);
+            }
+            60% {
+                transform: translate(-4px, 3px) rotate(0deg) scale(1.015);
+            }
+            80% {
+                transform: translate(-5px, -3px) rotate(0deg) scale(1.02);
+            }
+            100% {
+                transform: translate(-6px, 0px) rotate(0deg) scale(1.025);
+            }
+        }
+
+        .person-walk-image {
+            animation: person-walk 2s linear infinite;
+            transition: transform 0.3s linear;
+            will-change: transform;
+        }
+
+        .person-walk-image:hover {
+            animation-play-state: paused;
+        }
+
+        /* 背景装饰动画 */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .person-walk-container .absolute > div {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .person-walk-container .absolute > div:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .person-walk-container .absolute > div:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        /* 方块容器样式 */
+        .block-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .block-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 方块样式 */
+        .demo-block {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .demo-block img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+
+        .demo-block .absolute {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        /* 控制面板样式 */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 滑块样式 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 页面内容样式调整 */
+        .page-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-title {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #1f2937;
+        }
+
+        .description-text {
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            color: #374151;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-8">
+    <!-- 页面内容 -->
+    <div class="page-content max-w-6xl mx-auto">
+        <h1 class="page-title text-4xl font-bold text-center mb-8">方块动画演示 - 渐进抖动 vs 随机抖动特效</h1>
+        
+        <!-- 方块展示区域 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
+            <!-- 走路动画方块 -->
+            <div class="block-container w-full h-80">
+                <div class="demo-block walking-block bg-gradient-to-br from-blue-500 to-purple-600" data-block-id="walking">
+                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2" 
+                         alt="现代建筑内部" 
+                         class="w-full h-full object-cover rounded-lg">
+                </div>
+                <div class="text-gray-700 text-center text-2xl font-bold absolute bottom-0">
+                    走路动画
+                </div>
+            </div>
+            
+            <!-- 随机抖动特效方块 -->
+            <div class="block-container w-full h-80">
+                <div class="demo-block random-shake-block bg-gradient-to-br from-red-500 to-pink-600" data-block-id="random">
+                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2" 
+                         alt="建筑内部装饰" 
+                         class="w-full h-full object-cover rounded-lg">
+                </div>
+                <div class="text-gray-700 text-center text-2xl font-bold absolute bottom-0">
+                 随机抖动
+                </div>
+            </div>
+        </div>
+
+       
+
+        <!-- 控制面板 -->
+        <div class="control-panel text-black">
+            <h2 class="text-2xl font-semibold mb-6 text-center">动画说明</h2>
+            <div class="text-center text-gray-700">
+                <p class="text-lg mb-4">两个方块的动画效果完全由CSS控制</p>
+                <p class="text-sm opacity-80">鼠标悬停在方块上可暂停动画</p>
+            </div>
+        </div>
+
+        <!-- 渐入渐出动画演示 -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-lg p-8 mb-8 border border-white border-opacity-20">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-black">渐入渐出动画 + 图片切换</h2>
+            
+            <!-- 图片展示区域 -->
+            <div class="relative w-full h-96 mb-6 overflow-hidden rounded-lg">
+                <div id="fade-container" class="relative w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=600&fit=crop&crop=center" 
+                         alt="建筑图片1" 
+                         class="fade-image absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 opacity-100"
+                         data-index="0">
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800&h=600&fit=crop&crop=center" 
+                         alt="建筑图片2" 
+                         class="fade-image absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 opacity-0"
+                         data-index="1">
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop&crop=center" 
+                         alt="建筑图片3" 
+                         class="fade-image absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 opacity-0"
+                         data-index="2">
+                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&h=600&fit=crop&crop=center" 
+                         alt="建筑图片4" 
+                         class="fade-image absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 opacity-0"
+                         data-index="3">
+                </div>
+                
+                <!-- 图片指示器 -->
+                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                    <button class="indicator-dot w-3 h-3 rounded-full bg-white bg-opacity-60 hover:bg-opacity-100 transition-all" data-index="0"></button>
+                    <button class="indicator-dot w-3 h-3 rounded-full bg-white bg-opacity-30 hover:bg-opacity-100 transition-all" data-index="1"></button>
+                    <button class="indicator-dot w-3 h-3 rounded-full bg-white bg-opacity-30 hover:bg-opacity-100 transition-all" data-index="2"></button>
+                    <button class="indicator-dot w-3 h-3 rounded-full bg-white bg-opacity-30 hover:bg-opacity-100 transition-all" data-index="3"></button>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="flex justify-center space-x-4 mb-6">
+                <button id="prev-btn" class="px-6 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700 transition-colors">
+                    ← 上一张
+                </button>
+                <button id="play-pause-btn" class="px-6 py-2 bg-green-600 text-black rounded-lg hover:bg-green-700 transition-colors">
+                    ⏸️ 暂停
+                </button>
+                <button id="next-btn" class="px-6 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700 transition-colors">
+                    下一张 →
+                </button>
+            </div>
+
+            <!-- 自动播放控制 -->
+            <div class="text-center">
+                <label class="block text-sm font-medium text-black mb-2">自动播放间隔</label>
+                <input type="range" id="auto-play-interval" min="2" max="8" step="1" value="3" class="w-64 mx-auto">
+                <div class="flex justify-between text-xs text-black mt-1 max-w-64 mx-auto">
+                    <span>2秒</span>
+                    <span>3秒</span>
+                    <span>8秒</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片移动动画演示 -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-lg p-8 mb-8 border border-white border-opacity-20">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-black">图片移动动画效果</h2>
+            
+            <!-- 左移动画 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">左移动画</h3>
+                <div class="relative w-[800px] h-64 overflow-hidden rounded-lg bg-gray-200">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab" 
+                         alt="左移动画图片" 
+                         class="slide-left-image w-[900px] h-[600px] object-cover absolute scale-[120]">
+                </div>
+            </div>
+
+            <!-- 上移动画 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">上移动画</h3>
+                <div class="relative w-[800px] h-64 overflow-hidden rounded-lg bg-gray-200">
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72" 
+                         alt="上移动画图片" 
+                         class="slide-up-image w-[900px] h-[600px] object-cover">
+                </div>
+            </div>
+
+            <!-- 上移-左移-右移动画 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">上移-左移-右移动画</h3>
+                <div class="relative w-[800px] h-64 overflow-hidden rounded-lg bg-gray-200">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4" 
+                         alt="上移-左移-右移动画图片" 
+                         class="slide-up-left-right-image w-[900px] h-[600px] object-cover absolute scale-[120]">
+                </div>
+            </div>
+        </div>
+
+        <!-- 天黑动画演示 -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-lg p-8 mb-8 border border-white border-opacity-20">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-black">天黑动画效果</h2>
+            
+            <!-- 天黑动画 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">白天 → 黑夜 透明度动画</h3>
+                <div class="relative w-full h-96 overflow-hidden rounded-lg">
+                    <!-- 白天背景图片 -->
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop&crop=center" 
+                         alt="白天建筑" 
+                         class="absolute inset-0 w-full h-full object-cover">
+                    
+                    <!-- 夜晚遮罩层 -->
+                    <div class="night-overlay"></div>
+                   
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 人物走近动画 -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-lg p-8 mb-8 border border-white border-opacity-20">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-black">人物走近动画效果</h2>
+            
+            <!-- 动画方块 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">人物从远处走近</h3>
+                <div class="relative w-full h-96 overflow-hidden rounded-lg bg-gradient-to-b from-blue-100 to-blue-200">
+                    <!-- 背景装饰 -->
+                    <div class="absolute inset-0 opacity-20">
+                        <div class="absolute top-10 left-10 w-20 h-20 bg-blue-300 rounded-full"></div>
+                        <div class="absolute top-20 right-20 w-16 h-16 bg-blue-400 rounded-full"></div>
+                        <div class="absolute bottom-20 left-20 w-12 h-12 bg-blue-500 rounded-full"></div>
+                    </div>
+                    
+                    <!-- 人物图片容器 -->
+                    <div class="person-walk-container relative w-full h-full flex items-end justify-center">
+                        <img src="imgs/blob.webp" 
+                             alt="人物走近" 
+                             class="person-walk-image w-32 h-[80%] object-contain relative -bottom-6">
+                    </div>
+                    
+                    <!-- 距离指示器 -->
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                        <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                        <div class="w-3 h-3 rounded-full bg-blue-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-blue-300"></div>
+                        <div class="w-3 h-3 rounded-full bg-blue-200"></div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- 从下到上Fade In图片切换动画 -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-lg p-8 mb-8 border border-white border-opacity-20">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-black">从下到上Fade In图片切换动画</h2>
+            
+            <!-- 动画方块 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-black mb-4 text-center">无限循环图片切换</h3>
+                <div class="relative w-full h-96 overflow-hidden rounded-lg bg-gray-200">
+                    <!-- 图片容器 -->
+                    <div id="fade-up-container" class="relative w-full h-full">
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=600&fit=crop&crop=center" 
+                             alt="建筑图片1" 
+                             class="fade-up-image absolute inset-0 w-full h-full object-cover opacity-100"
+                             data-index="0">
+                        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800&h=600&fit=crop&crop=center" 
+                             alt="建筑图片2" 
+                             class="fade-up-image absolute inset-0 w-full h-full object-cover opacity-0"
+                             data-index="1">
+                        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop&crop=center" 
+                             alt="建筑图片3" 
+                             class="fade-up-image absolute inset-0 w-full h-full object-cover opacity-0"
+                             data-index="2">
+                        <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&h=600&fit=crop&crop=center" 
+                             alt="建筑图片4" 
+                             class="fade-up-image absolute inset-0 w-full h-full object-cover opacity-0"
+                             data-index="3">
+                    </div>
+                    
+                    <!-- 图片指示器 -->
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                        <button class="fade-up-indicator w-3 h-3 rounded-full bg-blue-600 hover:bg-blue-700 transition-all" data-index="0"></button>
+                        <button class="fade-up-indicator w-3 h-3 rounded-full bg-gray-400 hover:bg-blue-600 transition-all" data-index="1"></button>
+                        <button class="fade-up-indicator w-3 h-3 rounded-full bg-gray-400 hover:bg-blue-600 transition-all" data-index="2"></button>
+                        <button class="fade-up-indicator w-3 h-3 rounded-full bg-gray-400 hover:bg-blue-600 transition-all" data-index="3"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制面板 -->
+            <div class="text-center">
+                <label class="block text-sm font-medium text-black mb-2">切换速度</label>
+                <input type="range" id="fade-up-speed" min="2" max="8" step="1" value="3" class="w-64 mx-auto">
+                <div class="flex justify-between text-xs text-black mt-1 max-w-64 mx-auto">
+                    <span>2秒</span>
+                    <span>3秒</span>
+                    <span>8秒</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            console.log('页面加载完成，所有动画由CSS控制');
+            
+                    // 初始化图片切换功能
+        initImageSlider();
+        
+        // 初始化从下到上Fade In图片切换功能
+        initFadeUpSlider();
+        
+
+        });
+
+        // 图片切换功能
+        function initImageSlider() {
+            const images = document.querySelectorAll('.fade-image');
+            const dots = document.querySelectorAll('.indicator-dot');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const intervalSlider = document.getElementById('auto-play-interval');
+            
+            let currentIndex = 0;
+            let isPlaying = true;
+            let autoPlayTimer = null;
+            
+            // 显示指定索引的图片
+            function showImage(index) {
+                // 隐藏所有图片
+                images.forEach(img => {
+                    img.style.opacity = '0';
+                });
+                
+                // 显示当前图片
+                images[index].style.opacity = '1';
+                
+                // 更新指示器状态
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.classList.add('bg-opacity-60');
+                        dot.classList.remove('bg-opacity-30');
+                    } else {
+                        dot.classList.remove('bg-opacity-60');
+                        dot.classList.add('bg-opacity-30');
+                    }
+                });
+                
+                currentIndex = index;
+            }
+            
+            // 下一张图片
+            function nextImage() {
+                const nextIndex = (currentIndex + 1) % images.length;
+                showImage(nextIndex);
+            }
+            
+            // 上一张图片
+            function prevImage() {
+                const prevIndex = (currentIndex - 1 + images.length) % images.length;
+                showImage(prevIndex);
+            }
+            
+            // 自动播放
+            function startAutoPlay() {
+                if (autoPlayTimer) clearInterval(autoPlayTimer);
+                
+                const interval = parseInt(intervalSlider.value) * 1000;
+                autoPlayTimer = setInterval(() => {
+                    if (isPlaying) {
+                        nextImage();
+                    }
+                }, interval);
+            }
+            
+            // 停止自动播放
+            function stopAutoPlay() {
+                if (autoPlayTimer) {
+                    clearInterval(autoPlayTimer);
+                    autoPlayTimer = null;
+                }
+            }
+            
+            // 切换播放/暂停状态
+            function togglePlayPause() {
+                isPlaying = !isPlaying;
+                if (isPlaying) {
+                    playPauseBtn.innerHTML = '⏸️ 暂停';
+                    startAutoPlay();
+                } else {
+                    playPauseBtn.innerHTML = '▶️ 播放';
+                    stopAutoPlay();
+                }
+            }
+            
+            // 事件监听
+            prevBtn.addEventListener('click', () => {
+                prevImage();
+                if (isPlaying) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                nextImage();
+                if (isPlaying) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+            
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            
+            // 指示器点击事件
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    showImage(index);
+                    if (isPlaying) {
+                        stopAutoPlay();
+                        startAutoPlay();
+                    }
+                });
+            });
+            
+            // 自动播放间隔变化
+            intervalSlider.addEventListener('input', () => {
+                if (isPlaying) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+            
+                    // 开始自动播放
+        startAutoPlay();
+    }
+
+    // 从下到上Fade In图片切换功能
+    function initFadeUpSlider() {
+        const fadeUpImages = document.querySelectorAll('.fade-up-image');
+        const fadeUpIndicators = document.querySelectorAll('.fade-up-indicator');
+        const speedSlider = document.getElementById('fade-up-speed');
+        
+        let currentFadeUpIndex = 0;
+        let fadeUpTimer = null;
+        
+        // 显示指定索引的图片
+        function showFadeUpImage(index) {
+            // 隐藏所有图片
+            fadeUpImages.forEach(img => {
+                img.style.opacity = '0';
+                img.classList.remove('fade-up-active');
+            });
+            
+            // 显示当前图片
+            fadeUpImages[index].style.opacity = '1';
+            fadeUpImages[index].classList.add('fade-up-active');
+            
+            // 更新指示器状态
+            fadeUpIndicators.forEach((indicator, i) => {
+                if (i === index) {
+                    indicator.classList.add('active');
+                    indicator.classList.remove('bg-gray-400');
+                    indicator.classList.add('bg-blue-600');
+                } else {
+                    indicator.classList.remove('active');
+                    indicator.classList.remove('bg-blue-600');
+                    indicator.classList.add('bg-gray-400');
+                }
+            });
+            
+            currentFadeUpIndex = index;
+        }
+        
+        // 下一张图片
+        function nextFadeUpImage() {
+            const nextIndex = (currentFadeUpIndex + 1) % fadeUpImages.length;
+            showFadeUpImage(nextIndex);
+        }
+        
+        // 自动播放
+        function startFadeUpAutoPlay() {
+            if (fadeUpTimer) clearInterval(fadeUpTimer);
+            
+            const interval = parseInt(speedSlider.value) * 1000;
+            fadeUpTimer = setInterval(() => {
+                nextFadeUpImage();
+            }, interval);
+        }
+        
+        // 指示器点击事件
+        fadeUpIndicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                showFadeUpImage(index);
+                // 重置自动播放计时器
+                if (fadeUpTimer) {
+                    clearInterval(fadeUpTimer);
+                    startFadeUpAutoPlay();
+                }
+            });
+        });
+        
+        // 速度变化事件
+        speedSlider.addEventListener('input', () => {
+            if (fadeUpTimer) {
+                clearInterval(fadeUpTimer);
+                startFadeUpAutoPlay();
+            }
+        });
+        
+        // 开始自动播放
+        startFadeUpAutoPlay();
+    }
+
+
+    </script>
+</body>
+</html>

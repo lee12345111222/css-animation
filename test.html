@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Canvas 锯齿椭圆：完全 Config 控制（加宽 + 扁平侧边）</title>
+<style>
+  html,body{height:100%;margin:0;background:#000}
+  .scene{
+    position:relative; min-height:100vh;
+    background:url("https://images.unsplash.com/photo-1497366811353-6870744d04b2") center/cover no-repeat fixed;
+  }
+  canvas.overlay{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none;
+  }
+  .controls{
+    position:fixed; right:16px; bottom:16px; z-index:3; display:flex; gap:8px;
+    font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto;
+  }
+  .btn{
+    appearance:none; border:0; border-radius:999px; padding:10px 14px;
+    background:#fff; color:#111; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  .btn:active{ transform:translateY(1px) }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <canvas class="overlay" id="overlay"></canvas>
+
+  <div class="controls">
+    <button id="replay" class="btn">重播</button>
+  </div>
+
+<script>
+(() => {
+  const SHAPE_BASE = { rx: 640, ry: 260 }; // 
+
+  // ============= 配置时间线（新增 edgePow） =============
+  // edgePow：超椭圆“圆角指数”，>=2；越大两侧越平
+  const CONFIG = {
+    pauseBetween: 0,
+    timeline: [
+      { dur: 600, ease: t => 1-(1-t)*(1-t),
+        from: { sx:0.55, sy:0.02, alpha:0.0, feather:8, teeth:6, amp:0.0,  phase:0.0, gInner:1.0, gOuter:0.0,  edgePow:3.2 },
+        to:   { sx:0.55, sy:0.10, alpha:0.5, feather:8, teeth:6, amp:0.0,  phase:0.0, gInner:1.0, gOuter:0.12, edgePow:3.2 }
+      },
+      { dur: 400, ease: t => t*t,
+        from: 'prev',
+        to:   { sx:0.55, sy:0.02, alpha:0.3, feather:8, teeth:6, amp:0.0,  phase:0.0, gInner:1.0, gOuter:0.08, edgePow:3.2 }
+      },
+      { dur: 800, ease: t => t*t,
+        from: 'prev',
+        to:   { sx:1.5, sy:2, alpha:0.9, feather:8, teeth:8, amp:0.02, phase:0.0, gInner:1.0, gOuter:0.08, edgePow:3.2 }
+      },
+      { dur: 100, ease: t => t*t,
+        from: 'prev',
+        to:   { sx:52, sy:52, alpha:0.9, feather:8, teeth:8, amp:0.02, phase:0.0, gInner:1.0, gOuter:0.08, edgePow:3.2 }
+      }
+    ]
+  };
+
+  // ============= 画布设置 =============
+  const canvas = document.getElementById('overlay');
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.max(1, window.devicePixelRatio || 1);
+  let center = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    canvas.width  = Math.round(r.width * DPR);
+    canvas.height = Math.round(r.height * DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    draw(current);
+  }
+  window.addEventListener('resize', resize, { passive:true });
+
+  // ============= 三角波 + 超椭圆路径 =============
+  function tri(x){ return (2/Math.PI) * Math.asin(Math.sin(x)); }
+
+  // 新增 edgePow，默认 3.2
+  function buildJaggedEllipsePath({rx, ry, teeth, amp, phase=0, stepsPerTooth=4, edgePow=3.2}){
+    const steps = Math.max(48, Math.floor(Math.max(2, teeth) * stepsPerTooth));
+    const m = Math.max(2, edgePow); // 保障 >= 2
+    const p = new Path2D();
+    for (let i=0; i<=steps; i++){
+      const t  = i / steps;
+      const th = t * Math.PI * 2;
+
+      // 锯齿半径扰动
+      const r  = 1 + amp * tri(th*teeth + phase);
+
+      // 超椭圆参数化：让两侧更平
+      const cx = Math.cos(th),  sx = Math.sin(th);
+      const x  = rx * r * Math.sign(cx) * Math.pow(Math.abs(cx), 2/m);
+      const y  = ry * r * Math.sign(sx) * Math.pow(Math.abs(sx), 2/m);
+
+      if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+    }
+    p.closePath();
+    return p;
+  }
+
+  // 初始状态
+  let current = { sx:0.35, sy:0.02, alpha:0.0, feather:8, teeth:6, amp:0.0, phase:0.0, gInner:1.0, gOuter:0.0, edgePow:3.2 };
+
+  // ============= 绘制（保留之前的径向渐变透明） =============
+  function draw(state){
+    const w = canvas.width / DPR, h = canvas.height / DPR;
+
+    // 背景遮罩
+    ctx.clearRect(0,0,w,h);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0,0,w,h);
+
+    // 挖洞
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = clamp(state.alpha, 0, 1);
+    if (state.feather > 0) ctx.filter = `blur(${state.feather}px)`;
+    ctx.translate(center.x, center.y);
+    ctx.scale(state.sx, state.sy);
+
+    const shape = buildJaggedEllipsePath({
+      rx: SHAPE_BASE.rx, ry: SHAPE_BASE.ry,
+      teeth: Math.max(2, Math.round(state.teeth)),
+      amp: state.amp, phase: state.phase,
+      edgePow: state.edgePow ?? 3.2
+    });
+
+    const hasGradient = ('gInner' in state) && ('gOuter' in state);
+
+    if (hasGradient) {
+      const gInner = clamp(state.gInner, 0, 1);
+      const gOuter = clamp(state.gOuter, 0, 1);
+
+      ctx.save();
+      ctx.clip(shape);
+
+      const R = Math.max(SHAPE_BASE.rx, SHAPE_BASE.ry) * 1.08;
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+
+      const aCenter = clamp(state.alpha * gInner, 0, 1);
+      const aEdge   = clamp(state.alpha * gOuter, 0, 1);
+
+      grad.addColorStop(0, `rgba(0,0,0,${aCenter})`);
+      grad.addColorStop(1, `rgba(0,0,0,${aEdge})`);
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(-R-60, -R-60, (R+60)*2, (R+60)*2);
+      ctx.restore();
+    } else {
+      ctx.fill(shape);
+    }
+
+    ctx.restore();
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+  }
+
+  // ============= 动画控制 =============
+  const replayBtn = document.getElementById('replay');
+  let rafId = null;
+
+  function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+  function lerp(a,b,t){ return a + (b-a)*t; }
+  function mix(from,to,t){
+    return {
+      sx: lerp(from.sx,to.sx,t),
+      sy: lerp(from.sy,to.sy,t),
+      alpha: lerp(from.alpha,to.alpha,t),
+      feather: lerp(from.feather,to.feather,t),
+      teeth: lerp(from.teeth,to.teeth,t),
+      amp: lerp(from.amp,to.amp,t),
+      phase: lerp(from.phase,to.phase,t),
+      gInner: ('gInner' in from || 'gInner' in to) ? lerp(from.gInner ?? 1, to.gInner ?? 1, t) : undefined,
+      gOuter: ('gOuter' in from || 'gOuter' in to) ? lerp(from.gOuter ?? 0, to.gOuter ?? 0, t) : undefined,
+      edgePow: ('edgePow' in from || 'edgePow' in to) ? lerp(from.edgePow ?? 3.2, to.edgePow ?? 3.2, t) : undefined
+    };
+  }
+
+  function runTimeline(){
+    cancelAnimationFrame(rafId);
+
+    const segs = CONFIG.timeline.map((seg,i,arr)=>{
+      const prevTo = i ? arr[i-1]._to : null;
+      const from = seg.from === 'prev' ? prevTo : seg.from;
+      const out = { ...seg, _from: from, _to: seg.to };
+      arr[i] = out; return out;
+    });
+
+    let i = 0, segStart = 0, paused = false, pauseStart = 0;
+    current = { ...segs[0]._from };
+    draw(current);
+
+    function next(ts){
+      i++;
+      if (i >= segs.length) return;
+      paused = true; pauseStart = ts; segStart = ts + CONFIG.pauseBetween;
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function frame(ts){
+      if (!segStart) segStart = ts;
+      if (paused){
+        if (ts - pauseStart >= CONFIG.pauseBetween){ paused = false; segStart = ts; }
+        else { rafId = requestAnimationFrame(frame); return; }
+      }
+      const seg = segs[i];
+      const t0 = Math.min(1, (ts - segStart) / seg.dur);
+      const t = seg.ease(t0);
+      current = mix(seg._from, seg._to, t);
+      draw(current);
+      if (t0 < 1) rafId = requestAnimationFrame(frame);
+      else next(ts);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // ============= 交互 =============
+  replayBtn.addEventListener('click', ()=>{
+    center = { x: window.innerWidth/2, y: window.innerHeight/2 };
+    current = { ...CONFIG.timeline[0].from };
+    runTimeline();
+  });
+
+  // 初始
+  resize();
+  runTimeline();
+})();
+</script>
+</body>
+</html>
